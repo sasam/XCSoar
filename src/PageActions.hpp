@@ -85,6 +85,11 @@ namespace PageActions
   void RestoreBottom();
 
   /**
+   * Like Restore(), but affects only the top area.
+   */
+  void RestoreTop();
+
+  /**
    * Show a page with the map, or restore the current page if it was
    * configured with a map (for example if the user has activated the
    * FLARM radar page).
@@ -124,6 +129,12 @@ namespace PageActions
    * Clear temporary pan suspension flags for all weather overlays.
    */
   void ResumeWeatherOverlaysAfterPan() noexcept;
+
+  /**
+   * Use a custom widget for the "top" area.  This is a wrapper for
+   * MainWindow::SetTopWidget().  Call RestoreTop() to undo this.
+   */
+  void SetCustomTop(Widget *widget);
 
   /**
    * Use a custom widget for the "bottom" area.  This is a wrapper for
