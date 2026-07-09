@@ -29,6 +29,12 @@ InfoBoxData::SetValueFromGlideRatio(double gr) noexcept
 }
 
 void
+InfoBoxData::SetCommentFromGlideRatio(double gr) noexcept
+{
+  FormatGlideRatio(comment.buffer(), comment.capacity(), gr);
+}
+
+void
 InfoBoxData::SetComment(Angle _value, const char *suffix) noexcept
 {
   assert(suffix != NULL);

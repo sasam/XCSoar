@@ -137,6 +137,11 @@ struct InfoBoxData {
   void SetValueFromGlideRatio(double gr) noexcept;
 
   /**
+   * Set the InfoBox comment to the specified glide ratio.
+   */
+  void SetCommentFromGlideRatio(double gr) noexcept;
+
+  /**
    * Set the InfoBox value to the specified distance.
    */
   void SetValueFromDistance(double value) noexcept;
