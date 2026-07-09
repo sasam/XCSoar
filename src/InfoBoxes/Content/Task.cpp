@@ -314,6 +314,21 @@ UpdateInfoBoxNextAltitudeDiff(InfoBoxData &data) noexcept
   const auto &next_solution = task_stats.current_leg.solution_remaining;
 
   SetValueFromAltDiff(data, task_stats, next_solution);
+
+  if (!task_stats.task_valid || !next_solution.IsAchievable())
+    return;
+
+  const auto gradient = task_stats.current_leg.gradient;
+
+  if (gradient <= 0) {
+    data.SetComment("+++");
+    return;
+  }
+
+  if (::GradientValid(gradient))
+    data.SetCommentFromGlideRatio(gradient);
+  else
+    data.SetCommentInvalid();
 }
 
 void
