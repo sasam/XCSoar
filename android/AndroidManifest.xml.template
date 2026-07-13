@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
           package="@PACKAGE_NAME@"
           android:installLocation="auto"
-          android:versionCode="74504576"
+          android:versionCode="74504577"
 
           android:versionName="7.45">
   <!--
