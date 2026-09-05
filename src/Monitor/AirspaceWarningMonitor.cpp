@@ -177,6 +177,7 @@ public:
 
       monitor.Schedule();
       PageActions::RestoreBottom();
+      PageActions::RestoreTop();
     });
 
     AddButton(_("Ack Day"), [this](){
@@ -191,6 +192,7 @@ public:
 
       monitor.Schedule();
       PageActions::RestoreBottom();
+      PageActions::RestoreTop();
     });
 
     AddButton(_("More"), [this](){
@@ -296,10 +298,12 @@ AirspaceWarningMonitor::PlayRepetitiveSound() noexcept
 void
 AirspaceWarningMonitor::HideWidget() noexcept
 {
-  if (widget == nullptr)
-    return;
-
-  PageActions::RestoreBottom();
+  if (widget != nullptr) {
+    PageActions::RestoreBottom();
+    PageActions::RestoreTop();
+  }
+  
+  assert(widget == nullptr);
 }
 
 void

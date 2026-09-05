@@ -51,6 +51,7 @@ private:
   enum Controls {
     MAIN,
     INFO_BOX_PANEL,
+    TOP,
     BOTTOM,
     OVERLAY,
     OVERLAY_DETAIL,
@@ -415,12 +416,29 @@ PageLayoutEditWidget::Prepare([[maybe_unused]] ContainerWindow &parent, [[maybe_
     ib.AddChoice(i, display_text, display_text, help_text);
   }
 
+  static constexpr StaticEnumChoice top_list[] = {
+    { PageLayout::Top::NOTHING, N_("Nothing") },
+    { PageLayout::Top::NAVIGATOR, N_("T.Navigator") },
+    { PageLayout::Top::NAVIGATOR_LITE_ONE_LINE, N_("T.Navigator lite 1 line") },
+    { PageLayout::Top::NAVIGATOR_LITE_TWO_LINES, N_("T.Navigator lite 2 lines") },
+    { PageLayout::Top::NAVIGATOR_DETAILED, N_("T.Navigator detailed") },
+    nullptr
+  };
+  AddEnum(_("Top area"),
+          _("Specifies what should be displayed above the main area."),
+          top_list,
+          (unsigned)PageLayout::Top::NOTHING, this);
+
   static constexpr StaticEnumChoice bottom_list[] = {
     { PageLayout::Bottom::NOTHING, N_("Nothing") },
     { PageLayout::Bottom::CROSS_SECTION, N_("Cross section") },
     /* Always available: RASP does not require OpenGL, and the shared
        weather cursor bar works for RASP on memory canvas / Kobo. */
     { PageLayout::Bottom::WEATHER_CONTROLS, NC_("Setting", "Weather controls") },
+    { PageLayout::Bottom::NAVIGATOR, N_("B.Navigator") },
+    { PageLayout::Bottom::NAVIGATOR_LITE_ONE_LINE, N_("B.Navigator lite 1 line") },
+    { PageLayout::Bottom::NAVIGATOR_LITE_TWO_LINES, N_("B.Navigator lite 2 lines") },
+    { PageLayout::Bottom::NAVIGATOR_DETAILED, N_("B.Navigator detailed") },
     nullptr
   };
   AddEnum(_("Bottom area"),
@@ -464,6 +482,7 @@ PageLayoutEditWidget::SetValue(const PageLayout &_value)
   value.Normalise();
 
   LoadValueEnum(MAIN, value.main);
+  LoadValueEnum(TOP, value.top);
   LoadValueEnum(BOTTOM, value.bottom);
   LoadValueEnum(OVERLAY, value.overlay);
 
@@ -601,6 +620,9 @@ PageLayoutEditWidget::OnModified(DataField &df) noexcept
       }
 #endif
     }
+  } else if (&df == &GetDataField(TOP)) {
+    const DataFieldEnum &dfe = (const DataFieldEnum &)df;
+    value.top = (PageLayout::Top)dfe.GetValue();
   } else {
     gcc_unreachable();
   }
@@ -677,10 +699,93 @@ PageListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
   const auto &value = settings.pages[idx];
 
   StaticString<64> buffer;
-  row_renderer.DrawTextRow(canvas, rc,
-                           value.MakeTitle(info_box_settings,
-                                           std::span{buffer.data(), buffer.capacity()},
-                                           DataGlobals::GetRasp().get()));
+
+  switch (value.main) {
+  case PageLayout::Main::MAP:
+    buffer = _("Map");
+    break;
+
+  case PageLayout::Main::MAP_NORTH_UP:
+    buffer = _("Map (north-up)");
+    break;
+
+  case PageLayout::Main::FLARM_RADAR:
+    buffer = _("FLARM radar");
+    break;
+
+  case PageLayout::Main::THERMAL_ASSISTANT:
+    buffer = _("Thermal assistant");
+    break;
+
+  case PageLayout::Main::HORIZON:
+    buffer = _("Horizon");
+    break;
+
+  case PageLayout::Main::MAX:
+    gcc_unreachable();
+  }
+
+  if (value.infobox_config.enabled) {
+    buffer.AppendFormat(", %s", _("InfoBoxes"));
+
+    if (!value.infobox_config.auto_switch &&
+        value.infobox_config.panel < InfoBoxSettings::MAX_PANELS)
+      buffer.AppendFormat(" (%s)",
+                          gettext(info_box_settings.panels[value.infobox_config.panel].name));
+    else
+      buffer.AppendFormat(" (%s)", _("Auto"));
+  }
+
+  switch (value.bottom) {
+  case PageLayout::Bottom::NOTHING:
+  case PageLayout::Bottom::CUSTOM:
+    break;
+
+  case PageLayout::Bottom::CROSS_SECTION:
+    buffer.AppendFormat(", %s", _("Cross section"));
+    break;
+
+  case PageLayout::Bottom::NAVIGATOR:
+    buffer.AppendFormat(", %s", _("B.Navigator"));
+    break;
+  case PageLayout::Bottom::NAVIGATOR_LITE_ONE_LINE:
+    buffer.AppendFormat(", %s", _("B.Navigator lite 1 line"));
+    break;
+  case PageLayout::Bottom::NAVIGATOR_LITE_TWO_LINES:
+    buffer.AppendFormat(", %s", _("B.Navigator lite 2 lines"));
+    break;
+  case PageLayout::Bottom::NAVIGATOR_DETAILED:
+    buffer.AppendFormat(", %s", _("B.Navigator detailed"));
+    break;
+
+  case PageLayout::Bottom::MAX:
+    gcc_unreachable();
+  }
+
+  switch (value.top) {
+  case PageLayout::Top::NOTHING:
+  case PageLayout::Top::CUSTOM:
+    break;
+
+  case PageLayout::Top::NAVIGATOR:
+    buffer.AppendFormat(", %s", _("T.Navigator"));
+    break;
+  case PageLayout::Top::NAVIGATOR_LITE_ONE_LINE:
+    buffer.AppendFormat(", %s", _("T.Navigator lite 1 line"));
+    break;
+  case PageLayout::Top::NAVIGATOR_LITE_TWO_LINES:
+    buffer.AppendFormat(", %s", _("T.Navigator lite 2 lines"));
+    break;
+  case PageLayout::Top::NAVIGATOR_DETAILED:
+    buffer.AppendFormat(", %s", _("T.Navigator detailed"));
+    break;
+
+  case PageLayout::Top::MAX:
+    gcc_unreachable();
+  }
+
+
+  row_renderer.DrawTextRow(canvas, rc, buffer);
 }
 
 void
