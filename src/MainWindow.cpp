@@ -182,16 +182,8 @@ GetTopWidgetRect(const PixelRect &rc_main, const PixelRect &rc_remaining,
     return result;
   }
 
-  const unsigned requested_height =
-      rc_main.GetHeight() * top_widget->GetMinimumSize().height / 100;
-  unsigned height;
-  if (requested_height > 0) {
-    const unsigned max_height = rc_remaining.GetHeight() * 40 / 100;
-    height = std::min(max_height, requested_height);
-  } else {
-    const unsigned recommended_height = rc_remaining.GetHeight() * 17 / 100;
-    height = recommended_height;
-  }
+  // Fiksna visina skalirana preko Layout::Scale() - ostaje ista i u portrait i u landscape modu
+  const unsigned height = Layout::Scale(48);
 
   PixelRect result = rc_remaining;
   result.bottom = result.top + height;
@@ -263,10 +255,10 @@ ComputeMapAreaRect(const PixelRect &main_rect,
 {
   PixelRect rc = main_rect;
 
-  const PixelRect top_rect = GetTopWidgetRect(rc, top_widget);
+  const PixelRect top_rect = GetTopWidgetRect(rc, rc, top_widget);
   rc = GetMapRectBelow(rc, top_rect);
 
-  const PixelRect bottom_rect = GetBottomWidgetRect(rc, bottom_widget);
+  const PixelRect bottom_rect = GetBottomWidgetRect(rc, rc, bottom_widget);
   return GetMapRectAbove(rc, bottom_rect);
 }
 
@@ -323,13 +315,13 @@ MainWindow::LayoutMapArea() noexcept
   }
 
   PixelRect main_rect = GetMainRect();
-  const PixelRect top_rect = GetTopWidgetRect(main_rect, top_widget);
+  const PixelRect top_rect = GetTopWidgetRect(map_rect, map_rect, top_widget);
   if (HaveTopWidget())
     top_widget->Move(top_rect);
 
   main_rect = GetMapRectBelow(main_rect, top_rect);
 
-  const PixelRect bottom_rect = GetBottomWidgetRect(main_rect, bottom_widget);
+  const PixelRect bottom_rect = GetBottomWidgetRect(map_rect, map_rect, bottom_widget);
   if (HaveBottomWidget())
     bottom_widget->Move(bottom_rect);
 
@@ -1595,9 +1587,9 @@ MainWindow::ActivateMap() noexcept
 
     if (bottom_widget != nullptr) {
       PixelRect main_rect = GetMainRect();
-      const PixelRect top_rect = GetTopWidgetRect(main_rect, top_widget);
+      const PixelRect top_rect = GetTopWidgetRect(map_rect, map_rect, top_widget);
       main_rect = GetMapRectBelow(main_rect, top_rect);
-      bottom_widget->Show(GetBottomWidgetRect(main_rect, bottom_widget));
+      bottom_widget->Show(GetBottomWidgetRect(map_rect, map_rect, bottom_widget));
     }
 
     LayoutMapArea();
@@ -1761,11 +1753,11 @@ MainWindow::SetBottomWidget(Widget *_widget) noexcept
      * minimum size before GetBottomWidgetRect() computes the actual
      * bottom rectangle.
      */
-    bottom_widget->Initialise(*this, main_rect);
-    bottom_widget->Prepare(*this, main_rect);
+    bottom_widget->Initialise(*this, map_rect);
+    bottom_widget->Prepare(*this, map_rect);
   }
 
-  const PixelRect bottom_rect = GetBottomWidgetRect(main_rect,
+  const PixelRect bottom_rect = GetBottomWidgetRect(map_rect, map_rect,
                                                     bottom_widget);
 
   if (bottom_widget != nullptr) {
