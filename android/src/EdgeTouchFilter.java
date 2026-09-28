@@ -48,12 +48,23 @@ class EdgeTouchFilter implements View.OnApplyWindowInsetsListener {
   private int screenWidth = 0;
   private int screenHeight = 0;
 
+  /**
+   * Set from the native thread while a mode needs touches that start
+   * at the screen edge, e.g. dragging InfoBoxes out of an outer
+   * column.
+   */
+  private volatile boolean enabled = true;
+
   /** Per-sequence tracking state. */
   private int edgeTouchFlags = 0;
   private float edgeTouchStartX = 0;
   private float edgeTouchStartY = 0;
   private boolean edgeTouchRejected = false;
   private boolean edgeDownForwarded = false;
+
+  void setEnabled(boolean enabled) {
+    this.enabled = enabled;
+  }
 
   /* ---- WindowInsets callback ---- */
 
@@ -136,7 +147,8 @@ class EdgeTouchFilter implements View.OnApplyWindowInsetsListener {
 
     switch (event.getActionMasked()) {
     case MotionEvent.ACTION_DOWN:
-      if (screenHeight > 0 && screenWidth > 0 && touchSlop > 0) {
+      if (enabled && screenHeight > 0 && screenWidth > 0 &&
+          touchSlop > 0) {
         /* Reset edge touch tracking state */
         edgeTouchStartX = x;
         edgeTouchStartY = y;

@@ -28,6 +28,7 @@ class NativeView {
   static jmethodID getSurface_method;
   static jmethodID acquireWakeLock_method;
   static jmethodID setFullScreen_method;
+  static jmethodID setEdgeTouchFilter_method;
   static jmethodID setRequestedOrientationID;
   static jmethodID loadResourceBitmap_method;
   static jmethodID loadFileBitmap_method;
@@ -122,6 +123,14 @@ public:
   void ReportSize(JNIEnv *env) const noexcept {
     env->CallVoidMethod(obj, reportSize_method,
                         (jint)width, (jint)height);
+  }
+
+  /**
+   * Enable or disable the filter which drops touches that look like
+   * a system edge gesture (see EdgeTouchFilter.java).
+   */
+  void SetEdgeTouchFilter(JNIEnv *env, bool enabled) const noexcept {
+    env->CallVoidMethod(obj, setEdgeTouchFilter_method, enabled);
   }
 
   bool SetRequestedOrientation(JNIEnv *env, ScreenOrientation so) {

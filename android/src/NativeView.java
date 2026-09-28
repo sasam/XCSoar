@@ -193,6 +193,13 @@ class NativeView extends SurfaceView
   /**
    * Called from native code.
    */
+  void setEdgeTouchFilter(boolean enabled) {
+    edgeTouchFilter.setEnabled(enabled);
+  }
+
+  /**
+   * Called from native code.
+   */
   void setFullScreen(boolean fullScreen) {
     fullScreenHandler.sendEmptyMessage(fullScreen ? 1 : 0);
   }

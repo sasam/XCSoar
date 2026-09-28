@@ -22,6 +22,8 @@
 
 #ifdef ANDROID
 #include "Android/SystemGesture.hpp"
+#include "Android/Main.hpp"
+#include "Android/NativeView.hpp"
 #endif
 
 #include <memory>
@@ -195,6 +197,14 @@ public:
     BringToTop();
 
     HideInfoBoxes();
+
+#ifdef ANDROID
+    /* the outer InfoBox column touches the screen edge; the edge
+       gesture filter would cancel every drag from there toward the
+       middle of the screen */
+    native_view->SetEdgeTouchFilter(Java::GetEnv(), false);
+#endif
+
     /* after hiding the InfoBoxes, so that a hidden one cannot keep
        the keyboard focus */
     arrange.SetFocus();
@@ -204,6 +214,11 @@ public:
   void Leave() noexcept {
     arrange.Drop();
     Hide();
+
+#ifdef ANDROID
+    native_view->SetEdgeTouchFilter(Java::GetEnv(), true);
+#endif
+
     FocusParent();
     timeout_timer.Cancel();
 

@@ -14,6 +14,7 @@ jfieldID NativeView::textureNonPowerOfTwo_field;
 jmethodID NativeView::getSurface_method;
 jmethodID NativeView::acquireWakeLock_method;
 jmethodID NativeView::setFullScreen_method;
+jmethodID NativeView::setEdgeTouchFilter_method;
 jmethodID NativeView::setRequestedOrientationID;
 jmethodID NativeView::loadResourceBitmap_method;
 jmethodID NativeView::loadFileBitmap_method;
@@ -51,6 +52,9 @@ NativeView::Initialise(JNIEnv *env)
 
   setFullScreen_method =
     env->GetMethodID(cls, "setFullScreen", "(Z)V");
+
+  setEdgeTouchFilter_method =
+    env->GetMethodID(cls, "setEdgeTouchFilter", "(Z)V");
 
   setRequestedOrientationID =
     env->GetMethodID(cls, "setRequestedOrientation", "(I)Z");
